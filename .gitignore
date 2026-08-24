@@ -1,0 +1,10 @@
+# Environment variables (Secrets)
+.env
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Exclude original working scripts to prevent accidental leaks
+bot-hook/
