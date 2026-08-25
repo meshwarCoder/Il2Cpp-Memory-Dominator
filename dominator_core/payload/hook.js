@@ -6,11 +6,39 @@ const CONFIG = {
         currentScale: '__PTR_TIME_SCALE__',
         elapsedTime: '__PTR_SYNC_CLOCK__',
         currentLoop: '__PTR_PHASE_VAR__'
+    },
+    sysOffsets: {
+        sys1: ptr('__PTR_SYS_STATUS_1__'),
+        sys2: ptr('__PTR_SYS_STATUS_2__'),
+        sys3: ptr('__PTR_SYS_STATUS_3__'),
+        sys4: ptr('__PTR_SYS_STATUS_4__'),
+        sys5: ptr('__PTR_SYS_STATUS_5__'),
+        sys6: ptr('__PTR_SYS_STATUS_6__'),
+        sys7: ptr('__PTR_SYS_STATUS_7__'),
+        sys8: ptr('__PTR_SYS_STATUS_8__')
     }
 };
 
 let engineCorePtr = null;
 let isRadarActive = false;
+
+function installUltimateVIP(il2cppBase) {
+    try {
+        // Root-Level IAP & VIP Subscriptions
+        Interceptor.attach(il2cppBase.add(CONFIG.sysOffsets.sys1), { onLeave: function (retval) { retval.replace(1); } });
+        Interceptor.attach(il2cppBase.add(CONFIG.sysOffsets.sys2), { onLeave: function (retval) { retval.replace(1); } });
+        Interceptor.attach(il2cppBase.add(CONFIG.sysOffsets.sys3), { onLeave: function (retval) { retval.replace(1); } });
+        Interceptor.attach(il2cppBase.add(CONFIG.sysOffsets.sys4), { onLeave: function (retval) { retval.replace(0); } });
+        Interceptor.attach(il2cppBase.add(CONFIG.sysOffsets.sys5), { onLeave: function (retval) { retval.replace(1); } });
+        Interceptor.attach(il2cppBase.add(CONFIG.sysOffsets.sys6), { onLeave: function (retval) { retval.replace(1); } });
+        Interceptor.attach(il2cppBase.add(CONFIG.sysOffsets.sys7), { onLeave: function (retval) { retval.replace(0); } });
+
+        // Direct Interstitial Ad Suppressor
+        Interceptor.replace(il2cppBase.add(CONFIG.sysOffsets.sys8), new NativeCallback(function () {
+            return ptr(0);
+        }, 'pointer', ['pointer', 'pointer', 'pointer']));
+    } catch (e) { }
+}
 
 function enableGodMode() {
     if (engineCorePtr !== null && !engineCorePtr.isNull()) {
@@ -42,6 +70,10 @@ function waitForModule() {
         setTimeout(waitForModule, 1000);
         return;
     }
+
+    // Inject Root-Level VIP & Ad Suppression
+    installUltimateVIP(il2cppModule.base);
+
     Interceptor.attach(il2cppModule.base.add(CONFIG.setupMethodOffset), {
         onEnter: function (args) {
             engineCorePtr = args[0];
@@ -54,7 +86,7 @@ function waitForModule() {
                     let beatmap = [];
                     for (let i = 0; i < size; i++) {
                         let notePtr = itemsArrayPtr.add(0x20 + (i * 8)).readPointer();
-                        if (!notePtr.isNull()) { beatmap.push({ id: i }); } // simplified for repo
+                        if (!notePtr.isNull()) { beatmap.push({ id: i }); }
                     }
                     send({ type: "beatmap", data: beatmap });
                     startRadar();

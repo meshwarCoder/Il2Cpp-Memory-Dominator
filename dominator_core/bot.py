@@ -26,6 +26,16 @@ class Il2CppDominator:
         code = code.replace("'__PTR_TIME_SCALE__'", self.offsets['scale'])
         code = code.replace("'__PTR_SYNC_CLOCK__'", self.offsets['time'])
         code = code.replace("'__PTR_PHASE_VAR__'", self.offsets['loop'])
+        
+        # Obfuscated System & VIP Status Replacements
+        code = code.replace("'__PTR_SYS_STATUS_1__'", self.offsets['sys_1'])
+        code = code.replace("'__PTR_SYS_STATUS_2__'", self.offsets['sys_2'])
+        code = code.replace("'__PTR_SYS_STATUS_3__'", self.offsets['sys_3'])
+        code = code.replace("'__PTR_SYS_STATUS_4__'", self.offsets['sys_4'])
+        code = code.replace("'__PTR_SYS_STATUS_5__'", self.offsets['sys_5'])
+        code = code.replace("'__PTR_SYS_STATUS_6__'", self.offsets['sys_6'])
+        code = code.replace("'__PTR_SYS_STATUS_7__'", self.offsets['sys_7'])
+        code = code.replace("'__PTR_SYS_STATUS_8__'", self.offsets['sys_8'])
         return code
 
     def on_message(self, message, data):
